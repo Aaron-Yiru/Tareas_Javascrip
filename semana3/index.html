@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+        
+const UIT = 5250; 
+
+const ESCALA = [
+  { hasta: 5, tasa: 0.08 },
+  { hasta: 20, tasa: 0.14 },
+  { hasta: 35, tasa: 0.17 },
+  { hasta: 45, tasa: 0.20 },
+  { hasta: Infinity, tasa: 0.30 }
+];
+
+function calcularRentaNeta(ingresoAnual) {
+  const deduccion20 = ingresoAnual * 0.20;
+  const rentaNeta = ingresoAnual - deduccion20;
+  const rentaImponible = Math.max(rentaNeta - (7 * UIT), 0);
+  return rentaImponible;
+}
+
+function calcularImpuesto(rentaImponible) {
+  let impuesto = 0;
+  let restante = rentaImponible;
+
+  for (let i = 0; i < ESCALA.length; i++) {
+    const tramo = ESCALA[i];
+    const limite = tramo.hasta * UIT;
+    const montoTramo = Math.min(restante, limite - (i > 0 ? ESCALA[i-1].hasta * UIT : 0));
+    
+    if (montoTramo > 0) {
+      impuesto += montoTramo * tramo.tasa;
+      restante -= montoTramo;
+    }
+
+    if (restante <= 0) break;
+  }
+
+  return impuesto;
+}
+
+function calcularImpuestoRenta(ingresoAnual) {
+  const rentaImponible = calcularRentaNeta(ingresoAnual);
+  const impuesto = calcularImpuesto(rentaImponible);
+  return { rentaImponible, impuesto };
+}
+const ingreso = 12000; 
+const resultado = calcularImpuestoRenta(ingreso);
+
+console.log("Ingreso anual:", ingreso);
+console.log("Renta neta imponible:", resultado.rentaImponible.toFixed(2));
+console.log("Impuesto a pagar:", resultado.impuesto.toFixed(2));
+
+    </script>
+</body>
+</html>
